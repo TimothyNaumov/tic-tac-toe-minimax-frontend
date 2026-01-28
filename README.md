@@ -1,73 +1,91 @@
-# React + TypeScript + Vite
+# Tic-Tac-Toe Minimax Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React frontend for playing tic-tac-toe against an unbeatable computer opponent powered by the [minimax algorithm](https://en.wikipedia.org/wiki/Minimax). Toggle between standard minimax and [alpha-beta pruning](https://en.wikipedia.org/wiki/Alpha%E2%80%93beta_pruning) to see how pruning dramatically reduces the number of iterations needed to find the optimal move.
 
-Currently, two official plugins are available:
+## How It Works
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+You play as **X**, the computer plays as **O**. Each time you place a mark, the board state is sent to a backend API which evaluates every possible future game state to find the optimal counter-move. The UI displays how many iterations the algorithm explored, so you can observe the difference between the two search strategies in real time.
 
-## React Compiler
+- **Minimax** exhaustively searches the entire game tree.
+- **Alpha-beta pruning** skips branches that can't influence the final decision, reaching the same result with far fewer iterations.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **React 19** + **TypeScript** &mdash; UI and type safety
+- **Vite** &mdash; Build tool and dev server
+- **Tailwind CSS 4** &mdash; Styling with a minimal, monospace aesthetic
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting Started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Create a `.env` file from the template:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```sh
+cp .env.example .env
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The default API URL points to the hosted backend:
+
+```
+VITE_API_URL=https://tic-tac-toe-minimax-production.up.railway.app
+```
+
+Start the dev server:
+
+```sh
+npm run dev
+```
+
+## API
+
+The frontend expects two POST endpoints that accept a 3x3 board array and return the computer's optimal move:
+
+**Request** (both endpoints):
+
+```json
+[
+  ["X", "", ""],
+  ["", "", ""],
+  ["", "", ""]
+]
+```
+
+**Response**:
+
+```json
+{
+  "player": "O",
+  "optimal_move": [
+    ["X", "", ""],
+    ["", "O", ""],
+    ["", "", ""]
+  ],
+  "score": 0,
+  "iterations": 59705
+}
+```
+
+| Endpoint             | Algorithm                       |
+| -------------------- | ------------------------------- |
+| `POST /move`         | Standard minimax                |
+| `POST /move_alpha_beta` | Minimax with alpha-beta pruning |
+
+## Project Structure
+
+```
+src/
+  api/
+    gameApi.ts          API client for both endpoints
+  components/
+    Cell.tsx            Individual board cell
+    Board.tsx           3x3 grid layout
+    Game.tsx            Game state, win/draw detection, algorithm toggle
+  types/
+    index.ts            Shared TypeScript types
+  App.tsx               Root component
+  main.tsx              Entry point
+  index.css             Tailwind imports and base styles
 ```
